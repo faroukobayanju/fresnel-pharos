@@ -4,6 +4,10 @@
 
 Built on `@pharos-flightcheck/sdk`, `@pharos-flightcheck/cli`, and the `apps/cockpit` web application for **Track 2 (Preflight Guard, Diagnostics, or Pool Monitor)** of the *Build Gasless on Pharos* challenge.
 
+- **Live Cockpit (Vercel):** https://fresnel-pharos.vercel.app (Mission Control: https://fresnel-pharos.vercel.app/cockpit · SDK Spec: https://fresnel-pharos.vercel.app/sdk)
+- **59s 1080p30 Demo Video:** https://github.com/faroukobayanju/fresnel-pharos/releases/tag/v1.0.0
+- **Live On-Chain Proof (`cohort_141`):** [`SUBMISSION_PROOF.md`](./SUBMISSION_PROOF.md) · [`evidence/receipts.json`](./evidence/receipts.json)
+
 ---
 
 ## Confirmed On-Chain Evidence (`cohort_141`, Pharos Atlantic Testnet)
