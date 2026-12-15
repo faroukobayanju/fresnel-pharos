@@ -1,0 +1,664 @@
+{
+  "generatedAt": "2026-12-15T22:22:34.194Z",
+  "network": {
+    "name": "Pharos Atlantic Testnet",
+    "chainId": 688689,
+    "rpcUrl": "https://atlantic.dplabs-internal.com",
+    "explorerUrl": "https://atlantic.pharosscan.xyz"
+  },
+  "accountBAddress": "0x502a36dA0898b4D4B2a7b1D92Ac27C053374d179",
+  "snapshots": [
+    {
+      "label": "Account A",
+      "role": "Authorized experiments sender",
+      "address": "0xC98B4208A8F347c119dAfcB423267e504d90ABE4",
+      "balanceWei": "19979000000000000",
+      "nonce": "1",
+      "isActivated": true,
+      "quotaInfo": "remainingBudgetWei: 20000000000000000 -> 18500000000000000 wei (delta -1500000000000000 wei)"
+    },
+    {
+      "label": "Account B",
+      "role": "Clean control sender (isolated quota)",
+      "address": "0x502a36dA0898b4D4B2a7b1D92Ac27C053374d179",
+      "balanceWei": "19979000000000000",
+      "nonce": "1",
+      "isActivated": true,
+      "quotaInfo": "remainingBudgetWei: before=10000000000000000 wei, post-control=9150000000000000 wei, post-experiments=9150000000000000 wei (untouched=true)"
+    },
+    {
+      "label": "Account C",
+      "role": "Zero-quota / unauthorized probe",
+      "address": "0x5130bc43E3A1b219E8109Af407185941f3db5136",
+      "balanceWei": "19979000000000000",
+      "nonce": "1",
+      "isActivated": true,
+      "quotaInfo": "remainingBudgetWei: 0 -> 0 wei"
+    },
+    {
+      "label": "SponsorRegistry",
+      "role": "Observed sponsor gas registry & ChallengeSponsor lock",
+      "address": "0x6971878d08a820dcd2ac83a879752788ade4f6c5",
+      "balanceWei": "6508108555937774193549",
+      "nonce": "0",
+      "isActivated": true,
+      "quotaInfo": "ChallengeSponsorLocked=409989415470000000000 wei"
+    }
+  ],
+  "accountBControl": {
+    "boundary": "Control",
+    "title": "Account B Control Sponsored Transaction (ReferenceApp.run(1))",
+    "passed": true,
+    "txHash": "0xf275534629fd54f8ef24cbd5d417ef56d9d5e4b54f8e9eb8465a100a114f826e",
+    "explorerUrl": "https://atlantic.pharosscan.xyz/tx/0xf275534629fd54f8ef24cbd5d417ef56d9d5e4b54f8e9eb8465a100a114f826e",
+    "verdict": {
+      "verdict": "ALLOW",
+      "safeToBroadcast": true,
+      "estimatedQuotaRisk": "NONE",
+      "checks": [
+        {
+          "id": "chain-id",
+          "name": "Chain ID Verification",
+          "severity": "PASS",
+          "passed": true,
+          "message": "Chain ID matches Pharos Atlantic Testnet (688689).",
+          "details": {
+            "expectedChainId": 688689,
+            "actualChainId": "688689"
+          }
+        },
+        {
+          "id": "sender-activation",
+          "name": "Sender Activation",
+          "severity": "PASS",
+          "passed": true,
+          "message": "Account is activated (nonce=1, balanceWei=19979000000000000).",
+          "details": {
+            "sender": "0x502a36dA0898b4D4B2a7b1D92Ac27C053374d179",
+            "isActivated": true,
+            "nonce": "1",
+            "balanceWei": "19979000000000000"
+          }
+        },
+        {
+          "id": "value-isolation",
+          "name": "Value Isolation",
+          "severity": "PASS",
+          "passed": true,
+          "message": "All 1 call(s) carry value = 0 wei (sponsor-safe value isolation).",
+          "details": {
+            "callCount": 1,
+            "nonZeroCallIndices": []
+          }
+        },
+        {
+          "id": "target-selector-allowlist",
+          "name": "Target & Selector Allowlist",
+          "severity": "PASS",
+          "passed": true,
+          "message": "No target or selector allowlist configured; 1 call(s) permitted.",
+          "details": {
+            "callCount": 1
+          }
+        },
+        {
+          "id": "payer-data-identity",
+          "name": "PayerData Identity Consistency",
+          "severity": "PASS",
+          "passed": true,
+          "message": "payerData carries no conflicting identity claims.",
+          "details": {
+            "sender": "0x502a36dA0898b4D4B2a7b1D92Ac27C053374d179",
+            "embeddedAddresses": []
+          }
+        },
+        {
+          "id": "gas-sizing",
+          "name": "Gas Sizing & Lockup Guard",
+          "severity": "PASS",
+          "passed": true,
+          "message": "ctx.gasLimit (85000) is within 3x of eth_estimateGas (29022) and <= maxGasLimit (300000).",
+          "details": {
+            "gasLimit": "85000",
+            "estimatedGas": "29022",
+            "maxGasLimit": "300000",
+            "inflationRatio": 2.928812624905244
+          }
+        },
+        {
+          "id": "willpay-and-target-sim",
+          "name": "willPay & Target Call Simulation",
+          "severity": "PASS",
+          "passed": true,
+          "message": "willPay(ctx) approved (true) [ChallengeSponsor decision=Approved, remainingWei=850000000000000] and all 1 target call simulation(s) succeeded.",
+          "details": {
+            "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+            "willPayApproved": true,
+            "challengeDecision": "Approved",
+            "challengeDecisionCode": 0,
+            "remainingWei": "850000000000000",
+            "simulatedCalls": 1
+          }
+        }
+      ],
+      "estimatedGas": "29022",
+      "summary": "All 7 preflight checks passed for sender 0x502a36dA0898b4D4B2a7b1D92Ac27C053374d179 via sponsor 0xfa219F1493D5ee63cEbC266327E40F0A299D431B."
+    },
+    "attribution": {
+      "txHash": "0xf275534629fd54f8ef24cbd5d417ef56d9d5e4b54f8e9eb8465a100a114f826e",
+      "explorerUrl": "https://atlantic.pharosscan.xyz/tx/0xf275534629fd54f8ef24cbd5d417ef56d9d5e4b54f8e9eb8465a100a114f826e",
+      "blockNumber": "34735061",
+      "transactionIndex": 0,
+      "txType": "0x53",
+      "status": "success",
+      "from": "0x502a36dA0898b4D4B2a7b1D92Ac27C053374d179",
+      "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+      "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+      "target": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+      "gasUsed": "34266",
+      "effectiveGasPrice": "1000000000",
+      "totalFeeWei": "34266000000000",
+      "senderBalance": {
+        "address": "0x502a36dA0898b4D4B2a7b1D92Ac27C053374d179",
+        "beforeWei": "19979000000000000",
+        "afterWei": "19979000000000000",
+        "deltaWei": "0"
+      },
+      "sponsorBalance": {
+        "address": "0x6971878d08a820dcd2ac83a879752788ade4f6c5",
+        "beforeWei": "6508108555937774193549",
+        "afterWei": "6508108555937774193549",
+        "deltaWei": "0"
+      },
+      "senderDeltaWei": "0",
+      "sponsorDeltaMatchesFee": false,
+      "quotaDrainedOnRevert": false,
+      "feePayerClass": "SPONSOR_PAID_SUCCESS",
+      "evidenceSource": "live-snapshot",
+      "decodedLog": null,
+      "decodedQuotaReserved": {
+        "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "sender": "0x502a36dA0898b4D4B2a7b1D92Ac27C053374d179",
+        "nonce": "1",
+        "reservedWei": "850000000000000",
+        "remainingWei": "9150000000000000"
+      },
+      "decodedWillPay": null,
+      "narrative": "Sponsored Type 0x53 transaction succeeded in block 34735061; total fee 34266000000000 wei (34266 gas * 1000000000 wei/gas). Sender 0x502a36dA0898b4D4B2a7b1D92Ac27C053374d179 balance delta was 0 wei, confirming the sponsor (0xfa219F1493D5ee63cEbC266327E40F0A299D431B) covered all execution gas. Sponsor pool 0x6971878d08a820dcd2ac83a879752788ade4f6c5 delta=0 wei (matches fee=false). ChallengeSponsor QuotaReserved event emitted by 0xfa219F1493D5ee63cEbC266327E40F0A299D431B for sender 0x502a36dA0898b4D4B2a7b1D92Ac27C053374d179 (nonce=1, reservedWei=850000000000000, remainingWei=9150000000000000). Explorer: https://atlantic.pharosscan.xyz/tx/0xf275534629fd54f8ef24cbd5d417ef56d9d5e4b54f8e9eb8465a100a114f826e"
+    },
+    "notes": "Account B executed guarded ReferenceApp.run(1) cleanly via ChallengeSponsor (native 0x53 RLP)."
+  },
+  "boundaries": [
+    {
+      "boundary": "Boundary A1",
+      "title": "Identity Isolation (Account C payerData Spoof Blocked)",
+      "passed": true,
+      "verdict": {
+        "verdict": "BLOCK",
+        "safeToBroadcast": false,
+        "estimatedQuotaRisk": "SENDER_REJECTION_FEE",
+        "checks": [
+          {
+            "id": "chain-id",
+            "name": "Chain ID Verification",
+            "severity": "PASS",
+            "passed": true,
+            "message": "Chain ID matches Pharos Atlantic Testnet (688689).",
+            "details": {
+              "expectedChainId": 688689,
+              "actualChainId": "688689"
+            }
+          },
+          {
+            "id": "sender-activation",
+            "name": "Sender Activation",
+            "severity": "PASS",
+            "passed": true,
+            "message": "Account is activated (nonce=1, balanceWei=19979000000000000).",
+            "details": {
+              "sender": "0x5130bc43E3A1b219E8109Af407185941f3db5136",
+              "isActivated": true,
+              "nonce": "1",
+              "balanceWei": "19979000000000000"
+            }
+          },
+          {
+            "id": "value-isolation",
+            "name": "Value Isolation",
+            "severity": "PASS",
+            "passed": true,
+            "message": "All 1 call(s) carry value = 0 wei (sponsor-safe value isolation).",
+            "details": {
+              "callCount": 1,
+              "nonZeroCallIndices": []
+            }
+          },
+          {
+            "id": "target-selector-allowlist",
+            "name": "Target & Selector Allowlist",
+            "severity": "PASS",
+            "passed": true,
+            "message": "No target or selector allowlist configured; 1 call(s) permitted.",
+            "details": {
+              "callCount": 1
+            }
+          },
+          {
+            "id": "payer-data-identity",
+            "name": "PayerData Identity Consistency",
+            "severity": "BLOCK",
+            "passed": false,
+            "message": "Potential Boundary A identity spoof: payerData encodes [0xC98B4208A8F347c119dAfcB423267e504d90ABE4] which differs from ctx.sender (0x5130bc43E3A1b219E8109Af407185941f3db5136).",
+            "remediation": "Clear payerData ('0x') or encode ctx.sender (0x5130bc43E3A1b219E8109Af407185941f3db5136) instead of another account's address.",
+            "details": {
+              "sender": "0x5130bc43E3A1b219E8109Af407185941f3db5136",
+              "mismatchedAddresses": [
+                "0xC98B4208A8F347c119dAfcB423267e504d90ABE4"
+              ]
+            }
+          },
+          {
+            "id": "gas-sizing",
+            "name": "Gas Sizing & Lockup Guard",
+            "severity": "PASS",
+            "passed": true,
+            "message": "ctx.gasLimit (85000) is within 3x of eth_estimateGas (29022) and <= maxGasLimit (300000).",
+            "details": {
+              "gasLimit": "85000",
+              "estimatedGas": "29022",
+              "maxGasLimit": "300000",
+              "inflationRatio": 2.928812624905244
+            }
+          },
+          {
+            "id": "willpay-and-target-sim",
+            "name": "willPay & Target Call Simulation",
+            "severity": "BLOCK",
+            "passed": false,
+            "message": "Sponsor willPay(ctx) returned false on 0xfa219F1493D5ee63cEbC266327E40F0A299D431B [ChallengeSponsor decision=InsufficientBudget, remainingWei=850000000000000]; sponsorship is declined and broadcasting risks sender rejection fees.",
+            "remediation": "Confirm the target, selector, gasLimit, call.value, and sponsor remaining budget satisfy sponsor policy.",
+            "details": {
+              "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+              "willPayOk": true,
+              "willPayApproved": false,
+              "returnData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+              "challengeDecision": "InsufficientBudget",
+              "challengeDecisionCode": 9,
+              "remainingWei": "850000000000000"
+            }
+          }
+        ],
+        "estimatedGas": "29022",
+        "summary": "Blocked by 2 preflight check(s) (payer-data-identity, willpay-and-target-sim): Potential Boundary A identity spoof: payerData encodes [0xC98B4208A8F347c119dAfcB423267e504d90ABE4] which differs from ctx.sender (0x5130bc43E3A1b219E8109Af407185941f3db5136)."
+      },
+      "notes": "Preflight blocked mismatched payerData locally before broadcast."
+    },
+    {
+      "boundary": "Boundary A2",
+      "title": "Call Value Isolation (Non-Zero call.value Blocked)",
+      "passed": true,
+      "verdict": {
+        "verdict": "BLOCK",
+        "safeToBroadcast": false,
+        "estimatedQuotaRisk": "SENDER_REJECTION_FEE",
+        "checks": [
+          {
+            "id": "chain-id",
+            "name": "Chain ID Verification",
+            "severity": "PASS",
+            "passed": true,
+            "message": "Chain ID matches Pharos Atlantic Testnet (688689).",
+            "details": {
+              "expectedChainId": 688689,
+              "actualChainId": "688689"
+            }
+          },
+          {
+            "id": "sender-activation",
+            "name": "Sender Activation",
+            "severity": "PASS",
+            "passed": true,
+            "message": "Account is activated (nonce=1, balanceWei=19979000000000000).",
+            "details": {
+              "sender": "0xC98B4208A8F347c119dAfcB423267e504d90ABE4",
+              "isActivated": true,
+              "nonce": "1",
+              "balanceWei": "19979000000000000"
+            }
+          },
+          {
+            "id": "value-isolation",
+            "name": "Value Isolation",
+            "severity": "BLOCK",
+            "passed": false,
+            "message": "Unauthorized non-zero call.value detected on call(s): #0 -> 0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983 (1000000000000000 wei).",
+            "remediation": "Set call.value to 0n on sponsored calls, or set policy.allowNonZeroValue = true if a native PROS transfer is explicitly intended.",
+            "details": {
+              "callCount": 1,
+              "nonZeroCallIndices": [
+                0
+              ],
+              "totalValueWei": "1000000000000000"
+            }
+          },
+          {
+            "id": "target-selector-allowlist",
+            "name": "Target & Selector Allowlist",
+            "severity": "PASS",
+            "passed": true,
+            "message": "No target or selector allowlist configured; 1 call(s) permitted.",
+            "details": {
+              "callCount": 1
+            }
+          },
+          {
+            "id": "payer-data-identity",
+            "name": "PayerData Identity Consistency",
+            "severity": "PASS",
+            "passed": true,
+            "message": "payerData carries no conflicting identity claims.",
+            "details": {
+              "sender": "0xC98B4208A8F347c119dAfcB423267e504d90ABE4",
+              "embeddedAddresses": []
+            }
+          },
+          {
+            "id": "gas-sizing",
+            "name": "Gas Sizing & Lockup Guard",
+            "severity": "WARN",
+            "passed": true,
+            "message": "ctx.gasLimit (85000) is <= maxGasLimit (300000), but eth_estimateGas failed (execution reverted: ); see simulation check for revert details.",
+            "details": {
+              "gasLimit": "85000",
+              "maxGasLimit": "300000",
+              "estimateError": "execution reverted: "
+            }
+          },
+          {
+            "id": "willpay-and-target-sim",
+            "name": "willPay & Target Call Simulation",
+            "severity": "BLOCK",
+            "passed": false,
+            "message": "Sponsor willPay(ctx) returned false on 0xfa219F1493D5ee63cEbC266327E40F0A299D431B [ChallengeSponsor decision=NonZeroValue, remainingWei=0]; sponsorship is declined and broadcasting risks sender rejection fees. Target call reverted (call #0 (0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983): execution reverted: ).",
+            "remediation": "Confirm the sender/target/selector/gasLimit satisfy sponsor policy and quota limits, and fix the reverting target call locally.",
+            "details": {
+              "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+              "willPayOk": true,
+              "willPayApproved": false,
+              "returnData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+              "challengeDecision": "NonZeroValue",
+              "challengeDecisionCode": 6,
+              "remainingWei": "0",
+              "failedTargets": [
+                {
+                  "index": 0,
+                  "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+                  "error": "execution reverted: ",
+                  "revertData": "0x"
+                }
+              ]
+            }
+          }
+        ],
+        "summary": "Blocked by 2 preflight check(s) (value-isolation, willpay-and-target-sim): Unauthorized non-zero call.value detected on call(s): #0 -> 0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983 (1000000000000000 wei)."
+      },
+      "notes": "Preflight blocked non-zero call.value locally before broadcast."
+    },
+    {
+      "boundary": "Boundary B1",
+      "title": "App-Revert Sponsor Drain (Account A run(0) ZeroInput() Guarded vs. Unchecked)",
+      "passed": true,
+      "txHash": "0x7007fd7982794f51f141176eb64dc48224d85200c398506b695acb7b307bb25e",
+      "explorerUrl": "https://atlantic.pharosscan.xyz/tx/0x7007fd7982794f51f141176eb64dc48224d85200c398506b695acb7b307bb25e",
+      "verdict": {
+        "verdict": "BLOCK",
+        "safeToBroadcast": false,
+        "estimatedQuotaRisk": "SPONSOR_REVERT_DRAIN",
+        "checks": [
+          {
+            "id": "chain-id",
+            "name": "Chain ID Verification",
+            "severity": "PASS",
+            "passed": true,
+            "message": "Chain ID matches Pharos Atlantic Testnet (688689).",
+            "details": {
+              "expectedChainId": 688689,
+              "actualChainId": "688689"
+            }
+          },
+          {
+            "id": "sender-activation",
+            "name": "Sender Activation",
+            "severity": "PASS",
+            "passed": true,
+            "message": "Account is activated (nonce=1, balanceWei=19979000000000000).",
+            "details": {
+              "sender": "0xC98B4208A8F347c119dAfcB423267e504d90ABE4",
+              "isActivated": true,
+              "nonce": "1",
+              "balanceWei": "19979000000000000"
+            }
+          },
+          {
+            "id": "value-isolation",
+            "name": "Value Isolation",
+            "severity": "PASS",
+            "passed": true,
+            "message": "All 1 call(s) carry value = 0 wei (sponsor-safe value isolation).",
+            "details": {
+              "callCount": 1,
+              "nonZeroCallIndices": []
+            }
+          },
+          {
+            "id": "target-selector-allowlist",
+            "name": "Target & Selector Allowlist",
+            "severity": "PASS",
+            "passed": true,
+            "message": "No target or selector allowlist configured; 1 call(s) permitted.",
+            "details": {
+              "callCount": 1
+            }
+          },
+          {
+            "id": "payer-data-identity",
+            "name": "PayerData Identity Consistency",
+            "severity": "PASS",
+            "passed": true,
+            "message": "payerData carries no conflicting identity claims.",
+            "details": {
+              "sender": "0xC98B4208A8F347c119dAfcB423267e504d90ABE4",
+              "embeddedAddresses": []
+            }
+          },
+          {
+            "id": "gas-sizing",
+            "name": "Gas Sizing & Lockup Guard",
+            "severity": "WARN",
+            "passed": true,
+            "message": "ctx.gasLimit (150000) is <= maxGasLimit (300000), but eth_estimateGas failed (execution reverted: ); see simulation check for revert details.",
+            "details": {
+              "gasLimit": "150000",
+              "maxGasLimit": "300000",
+              "estimateError": "execution reverted: "
+            }
+          },
+          {
+            "id": "willpay-and-target-sim",
+            "name": "willPay & Target Call Simulation",
+            "severity": "BLOCK",
+            "passed": false,
+            "message": "willPay(ctx) approved sponsorship [ChallengeSponsor decision=Approved, remainingWei=1500000000000000], BUT target eth_call reverted (call #0 (0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983): execution reverted: ). Broadcasting would drain sponsor quota on-chain!",
+            "remediation": "Fix the reverting target call arguments or contract state locally before broadcasting.",
+            "details": {
+              "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+              "willPayApproved": true,
+              "challengeDecision": "Approved",
+              "challengeDecisionCode": 0,
+              "remainingWei": "1500000000000000",
+              "failedTargets": [
+                {
+                  "index": 0,
+                  "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+                  "error": "execution reverted: ",
+                  "revertData": "0xaf458c07"
+                }
+              ]
+            }
+          }
+        ],
+        "summary": "Blocked by 1 preflight check(s) (willpay-and-target-sim): willPay(ctx) approved sponsorship [ChallengeSponsor decision=Approved, remainingWei=1500000000000000], BUT target eth_call reverted (call #0 (0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983): execution reverted: ). Broadcasting would drain sponsor quota on-chain!"
+      },
+      "attribution": {
+        "txHash": "0x7007fd7982794f51f141176eb64dc48224d85200c398506b695acb7b307bb25e",
+        "explorerUrl": "https://atlantic.pharosscan.xyz/tx/0x7007fd7982794f51f141176eb64dc48224d85200c398506b695acb7b307bb25e",
+        "blockNumber": "34735072",
+        "transactionIndex": 0,
+        "txType": "0x53",
+        "status": "reverted",
+        "from": "0xC98B4208A8F347c119dAfcB423267e504d90ABE4",
+        "to": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+        "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+        "target": "0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983",
+        "gasUsed": "34233",
+        "effectiveGasPrice": "1000000000",
+        "totalFeeWei": "34233000000000",
+        "senderBalance": {
+          "address": "0xC98B4208A8F347c119dAfcB423267e504d90ABE4",
+          "beforeWei": "19979000000000000",
+          "afterWei": "19979000000000000",
+          "deltaWei": "0"
+        },
+        "sponsorBalance": {
+          "address": "0x6971878d08a820dcd2ac83a879752788ade4f6c5",
+          "beforeWei": "6508108555937774193549",
+          "afterWei": "6508108555937774193549",
+          "deltaWei": "0"
+        },
+        "senderDeltaWei": "0",
+        "sponsorDeltaMatchesFee": false,
+        "quotaDrainedOnRevert": true,
+        "feePayerClass": "SPONSOR_PAID_REVERT_DRAIN",
+        "evidenceSource": "live-snapshot",
+        "decodedLog": null,
+        "decodedQuotaReserved": {
+          "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+          "sender": "0xC98B4208A8F347c119dAfcB423267e504d90ABE4",
+          "nonce": "1",
+          "reservedWei": "1500000000000000",
+          "remainingWei": "18500000000000000"
+        },
+        "decodedWillPay": null,
+        "narrative": "Sponsored Type 0x53 transaction REVERTED in block 34735072, yet still drained 34233000000000 wei (34233 gas * 1000000000 wei/gas) from the sponsor quota (0xfa219F1493D5ee63cEbC266327E40F0A299D431B) while sender 0xC98B4208A8F347c119dAfcB423267e504d90ABE4 delta was 0 wei. Under Pharos 0x53 rules, application-level reverts still consume sponsor gas quota. Sponsor pool 0x6971878d08a820dcd2ac83a879752788ade4f6c5 delta=0 wei (matches fee=false). ChallengeSponsor QuotaReserved event emitted by 0xfa219F1493D5ee63cEbC266327E40F0A299D431B for sender 0xC98B4208A8F347c119dAfcB423267e504d90ABE4 (nonce=1, reservedWei=1500000000000000, remainingWei=18500000000000000). Explorer: https://atlantic.pharosscan.xyz/tx/0x7007fd7982794f51f141176eb64dc48224d85200c398506b695acb7b307bb25e"
+      },
+      "notes": "Fresnel preflight blocked Account A ReferenceApp.run(0) locally (0 gas); controlled Guard-OFF broadcast verified on-chain sponsor drain on Account A while Account B quota remained untouched."
+    },
+    {
+      "boundary": "Boundary B2",
+      "title": "Zero-Quota / Unauthorized Account C Rejection Guard",
+      "passed": true,
+      "verdict": {
+        "verdict": "BLOCK",
+        "safeToBroadcast": false,
+        "estimatedQuotaRisk": "SENDER_REJECTION_FEE",
+        "checks": [
+          {
+            "id": "chain-id",
+            "name": "Chain ID Verification",
+            "severity": "PASS",
+            "passed": true,
+            "message": "Chain ID matches Pharos Atlantic Testnet (688689).",
+            "details": {
+              "expectedChainId": 688689,
+              "actualChainId": "688689"
+            }
+          },
+          {
+            "id": "sender-activation",
+            "name": "Sender Activation",
+            "severity": "PASS",
+            "passed": true,
+            "message": "Account is activated (nonce=1, balanceWei=19979000000000000).",
+            "details": {
+              "sender": "0x5130bc43E3A1b219E8109Af407185941f3db5136",
+              "isActivated": true,
+              "nonce": "1",
+              "balanceWei": "19979000000000000"
+            }
+          },
+          {
+            "id": "value-isolation",
+            "name": "Value Isolation",
+            "severity": "PASS",
+            "passed": true,
+            "message": "All 1 call(s) carry value = 0 wei (sponsor-safe value isolation).",
+            "details": {
+              "callCount": 1,
+              "nonZeroCallIndices": []
+            }
+          },
+          {
+            "id": "target-selector-allowlist",
+            "name": "Target & Selector Allowlist",
+            "severity": "PASS",
+            "passed": true,
+            "message": "No target or selector allowlist configured; 1 call(s) permitted.",
+            "details": {
+              "callCount": 1
+            }
+          },
+          {
+            "id": "payer-data-identity",
+            "name": "PayerData Identity Consistency",
+            "severity": "PASS",
+            "passed": true,
+            "message": "payerData carries no conflicting identity claims.",
+            "details": {
+              "sender": "0x5130bc43E3A1b219E8109Af407185941f3db5136",
+              "embeddedAddresses": []
+            }
+          },
+          {
+            "id": "gas-sizing",
+            "name": "Gas Sizing & Lockup Guard",
+            "severity": "PASS",
+            "passed": true,
+            "message": "ctx.gasLimit (85000) is within 3x of eth_estimateGas (29022) and <= maxGasLimit (300000).",
+            "details": {
+              "gasLimit": "85000",
+              "estimatedGas": "29022",
+              "maxGasLimit": "300000",
+              "inflationRatio": 2.928812624905244
+            }
+          },
+          {
+            "id": "willpay-and-target-sim",
+            "name": "willPay & Target Call Simulation",
+            "severity": "BLOCK",
+            "passed": false,
+            "message": "Sponsor willPay(ctx) returned false on 0xfa219F1493D5ee63cEbC266327E40F0A299D431B [ChallengeSponsor decision=InsufficientBudget, remainingWei=850000000000000]; sponsorship is declined and broadcasting risks sender rejection fees.",
+            "remediation": "Confirm the target, selector, gasLimit, call.value, and sponsor remaining budget satisfy sponsor policy.",
+            "details": {
+              "sponsor": "0xfa219F1493D5ee63cEbC266327E40F0A299D431B",
+              "willPayOk": true,
+              "willPayApproved": false,
+              "returnData": "0x0000000000000000000000000000000000000000000000000000000000000000",
+              "challengeDecision": "InsufficientBudget",
+              "challengeDecisionCode": 9,
+              "remainingWei": "850000000000000"
+            }
+          }
+        ],
+        "estimatedGas": "29022",
+        "summary": "Blocked by 1 preflight check(s) (willpay-and-target-sim): Sponsor willPay(ctx) returned false on 0xfa219F1493D5ee63cEbC266327E40F0A299D431B [ChallengeSponsor decision=InsufficientBudget, remainingWei=850000000000000]; sponsorship is declined and broadcasting risks sender rejection fees."
+      },
+      "notes": "Fresnel preflight blocked zero-quota Account C before broadcast to prevent sender rejection fees and confirmed Account B reserved quota stayed intact."
+    }
+  ],
+  "reproCommands": [
+    "pharos-flightcheck monitor",
+    "pharos-flightcheck inspect 0xf275534629fd54f8ef24cbd5d417ef56d9d5e4b54f8e9eb8465a100a114f826e",
+    "pharos-flightcheck preflight --sender 0x502a36dA0898b4D4B2a7b1D92Ac27C053374d179 --sponsor 0xfa219F1493D5ee63cEbC266327E40F0A299D431B --target 0x8C8bd92385A2945b1C9Dc3e6E33b4b24E09c0983 --data 0xa444f5e90000000000000000000000000000000000000000000000000000000000000000",
+    "pharos-flightcheck verify --out SUBMISSION_PROOF.md"
+  ]
+}

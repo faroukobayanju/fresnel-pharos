@@ -6,6 +6,20 @@ Built on `@pharos-flightcheck/sdk`, `@pharos-flightcheck/cli`, and the `apps/coc
 
 ---
 
+## Confirmed On-Chain Evidence (`cohort_141`, Pharos Atlantic Testnet)
+
+Full reproducible audit report: [`SUBMISSION_PROOF.md`](./SUBMISSION_PROOF.md) · Machine-readable receipts: [`evidence/receipts.json`](./evidence/receipts.json)
+
+| Role / Boundary | Wallet / Contract | Result | On-Chain Proof / Attribution |
+| --- | --- | --- | --- |
+| **Account B Clean Control** | `0x502a36dA0898b4D4B2a7b1D92Ac27C053374d179` | **PASS** (`SPONSOR_PAID_SUCCESS`) | [`0xf2755346...826e`](https://atlantic.pharosscan.xyz/tx/0xf275534629fd54f8ef24cbd5d417ef56d9d5e4b54f8e9eb8465a100a114f826e) — Block `34735061`, `type 0x53`, `ReferenceApp.run(1)`, `34,266 gas` (`34,266,000,000,000 wei`), sender delta `0 wei`, `QuotaReserved` `850,000,000,000,000 wei`. Account B `remainingBudgetWei` stayed `9,150,000,000,000,000 wei` untouched through all boundary tests. |
+| **Boundary A1 (Identity Isolation)** | Account C `0x5130...5136` claiming Account A `0xC98B...ABE4` | **PASS** (`BLOCK` @ 0 gas) | Blocked locally (`payer-data-identity` + `ChallengeSponsor.checkPayment = InsufficientBudget`) prior to broadcast; Account A & B quotas untouched. |
+| **Boundary A2 (Value Isolation)** | Account A `0xC98B...ABE4` (`call.value = 1e15 wei`) | **PASS** (`BLOCK` @ 0 gas) | Blocked locally (`value-isolation` + `ChallengeSponsor.checkPayment = NonZeroValue`) prior to broadcast; Account A & B quotas untouched. |
+| **Boundary B1 (App-Revert Drain)** | Account A `0xC98B...ABE4` (`ReferenceApp.run(0)`) | **PASS** (`BLOCK` vs Guard-OFF `SPONSOR_PAID_REVERT_DRAIN`) | Fresnel preflight blocked locally at `0 gas` (`willPay` approved, target `ZeroInput()` reverted). Controlled Guard-OFF broadcast [`0x7007fd79...b25e`](https://atlantic.pharosscan.xyz/tx/0x7007fd7982794f51f141176eb64dc48224d85200c398506b695acb7b307bb25e) (Block `34735072`, `status = reverted`) proved `34,233 gas` + `QuotaReserved` `1,500,000,000,000,000 wei` drained Account A (`0.02 -> 0.0185 PROS`) while sender delta was `0 wei` and Account B stayed untouched. |
+| **Boundary B2 (Zero-Quota Guard)** | Account C `0x5130...5136` (`0 PROS` quota) | **PASS** (`BLOCK` @ 0 gas) | Blocked locally (`ChallengeSponsor.checkPayment = InsufficientBudget`) prior to broadcast to prevent sender rejection fees; Account B quota untouched. |
+
+---
+
 ## Why Fresnel Exists (and the Pharosscan Blind Spot)
 
 Pharos Atlantic v0.19.0 native sponsored transactions (Type `0x53`, gas token `PROS`) decouple sponsor admission (`willPay(PaymentContext)`, selector `0x1e0cf379`, plus `ChallengeSponsor.checkPayment(PaymentContext)`) from inner target execution:

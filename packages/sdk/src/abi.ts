@@ -87,7 +87,7 @@ export const CHALLENGE_SPONSOR_ABI = [
     type: 'function',
     name: 'remainingBudgetWei',
     stateMutability: 'view',
-    inputs: [],
+    inputs: [{ name: 'account', type: 'address' }],
     outputs: [{ name: '', type: 'uint256' }],
   },
   {
@@ -203,6 +203,31 @@ export function encodeCheckPaymentCall(ctx: PaymentContext): Hex {
     functionName: 'checkPayment',
     args: [ctx],
   });
+}
+
+/** Encodes `ChallengeSponsor.remainingBudgetWei(address)` calldata (`0x41c354d9`). */
+export function encodeRemainingBudgetCall(account: Address): Hex {
+  return encodeFunctionData({
+    abi: CHALLENGE_SPONSOR_ABI,
+    functionName: 'remainingBudgetWei',
+    args: [account],
+  });
+}
+
+/** Decodes `ChallengeSponsor.remainingBudgetWei(address)` return bytes. */
+export function decodeRemainingBudgetResult(returnData: Hex): bigint | null {
+  if (!returnData || !/^0x[0-9a-fA-F]{64}$/.test(returnData)) {
+    return null;
+  }
+  try {
+    return decodeFunctionResult({
+      abi: CHALLENGE_SPONSOR_ABI,
+      functionName: 'remainingBudgetWei',
+      data: returnData,
+    });
+  } catch {
+    return null;
+  }
 }
 
 /** Encodes `ReferenceApp.run(uint256)` calldata (selector `0xa444f5e9`). */

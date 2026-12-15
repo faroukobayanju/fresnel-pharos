@@ -4,7 +4,9 @@ import {
   PHAROS_ATLANTIC,
   analyzeFeeAttribution,
   create0x53Signer,
+  decodeRemainingBudgetResult,
   encodeReferenceAppRun,
+  encodeRemainingBudgetCall,
   executeConcurrencyRace,
   generateSubmissionProofMarkdown,
   runPreflight,
@@ -42,9 +44,29 @@ const FALLBACK_DRY_RUN_ACCOUNT_B =
 const FALLBACK_UNACTIVATED_ACCOUNT_C =
   '0xc0de00000000000000000000000000000000c0de' as Address;
 const DEFAULT_GAS_LIMIT = 150_000n;
+const DEFAULT_CONTROL_GAS_LIMIT = 85_000n;
 const DEFAULT_MAX_GAS_LIMIT = PHAROS_ATLANTIC.challengeMaxGasLimitPerTx;
 const DEFAULT_MAX_FEE = 10_000_000_000n;
 const DEFAULT_POLICY: GuardPolicy = { maxGasLimit: DEFAULT_MAX_GAS_LIMIT };
+
+async function readRemainingBudgetWei(
+  rpc: FlightCheckRpcClient,
+  sponsor: Address,
+  sender: Address,
+): Promise<bigint | undefined> {
+  try {
+    const res = await rpc.call({
+      to: sponsor,
+      data: encodeRemainingBudgetCall(sender),
+    });
+    if (!res.ok) {
+      return undefined;
+    }
+    return decodeRemainingBudgetResult(res.returnData) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 function parseDotEnv(raw: string): Record<string, string> {
   const parsed: Record<string, string> = {};
@@ -495,36 +517,68 @@ async function runLiveVerify(params: {
 
   const bonus1Raw = effectiveEnv.BONUS_C_ACCOUNT_1_PRIVATE_KEY?.trim();
   const bonus2Raw = effectiveEnv.BONUS_C_ACCOUNT_2_PRIVATE_KEY?.trim();
-  const pkBonus1 = bonus1Raw
+  const hasBonusKeys = Boolean(bonus1Raw && bonus2Raw);
+  const pkBonus1 = hasBonusKeys
     ? normalizePrivateKey(bonus1Raw, 'BONUS_C_ACCOUNT_1_PRIVATE_KEY')
-    : pkA;
-  const pkBonus2 = bonus2Raw
+    : undefined;
+  const pkBonus2 = hasBonusKeys
     ? normalizePrivateKey(bonus2Raw, 'BONUS_C_ACCOUNT_2_PRIVATE_KEY')
-    : pkB;
+    : undefined;
 
   const [addrA, addrB, addrC, addrBonus1, addrBonus2] = await Promise.all([
     runtime.deriveAddress(pkA),
     runtime.deriveAddress(pkB),
     runtime.deriveAddress(pkC),
-    runtime.deriveAddress(pkBonus1),
-    runtime.deriveAddress(pkBonus2),
+    pkBonus1 ? runtime.deriveAddress(pkBonus1) : Promise.resolve(undefined),
+    pkBonus2 ? runtime.deriveAddress(pkBonus2) : Promise.resolve(undefined),
   ]);
 
   const signer = runtime.signer ?? create0x53Signer();
 
+  const [budgetABefore, budgetBBefore, budgetCBefore] = await Promise.all([
+    readRemainingBudgetWei(rpc, sponsor, addrA),
+    readRemainingBudgetWei(rpc, sponsor, addrB),
+    readRemainingBudgetWei(rpc, sponsor, addrC),
+  ]);
+
   const [snapA, snapB, snapC, pool] = await Promise.all([
-    takeSnapshot(rpc, 'Account A', 'Primary sponsored sender', addrA),
-    takeSnapshot(rpc, 'Account B', 'Control & boundary sender', addrB),
-    takeSnapshot(rpc, 'Account C', 'Unactivated / unwhitelisted probe', addrC),
+    takeSnapshot(
+      rpc,
+      'Account A',
+      'Authorized experiments sender',
+      addrA,
+      budgetABefore !== undefined
+        ? `remainingBudgetWei(before)=${budgetABefore.toString()} wei`
+        : undefined,
+    ),
+    takeSnapshot(
+      rpc,
+      'Account B',
+      'Clean control sender (isolated quota)',
+      addrB,
+      budgetBBefore !== undefined
+        ? `remainingBudgetWei(before)=${budgetBBefore.toString()} wei`
+        : undefined,
+    ),
+    takeSnapshot(
+      rpc,
+      'Account C',
+      'Zero-quota / unauthorized probe',
+      addrC,
+      budgetCBefore !== undefined
+        ? `remainingBudgetWei(before)=${budgetCBefore.toString()} wei`
+        : undefined,
+    ),
     rpc.getSponsorPoolSnapshot(),
   ]);
 
-  // 1. Account B Control (run(1))
+  // 1. Account B Clean Control (run(1)) — Account B runs ONLY this clean control tx
   const controlCtx = buildContext({
     sender: addrB,
     nonce: snapB.nonce,
     target: targetApp,
     data: RUN_1_DATA,
+    gasLimit: DEFAULT_CONTROL_GAS_LIMIT,
   });
   const controlVerdict = await runPreflight(rpc, sponsor, controlCtx, DEFAULT_POLICY);
   if (!controlVerdict.safeToBroadcast) {
@@ -541,112 +595,141 @@ async function runLiveVerify(params: {
     sponsor,
     ctx: controlCtx,
   });
+  const budgetBAfterControl = await readRemainingBudgetWei(rpc, sponsor, addrB);
 
-  // 2. Boundary A1 (Identity spoof in payerData)
+  // 2. Boundary A1 (Identity spoof: Account C claiming Account A's identity in payerData)
   const boundaryA1Verdict = await runPreflight(
     rpc,
     sponsor,
     buildContext({
-      sender: addrB,
-      nonce: snapB.nonce + 1n,
+      sender: addrC,
+      nonce: snapC.nonce,
       target: targetApp,
       data: RUN_1_DATA,
-      payerData: encodeAddressPayerData(addrC),
+      gasLimit: DEFAULT_CONTROL_GAS_LIMIT,
+      payerData: encodeAddressPayerData(addrA),
     }),
     DEFAULT_POLICY,
   );
 
-  // 3. Boundary A2 (Non-zero call.value isolation)
+  // 3. Boundary A2 (Non-zero call.value isolation on Account A)
   const boundaryA2Verdict = await runPreflight(
     rpc,
     sponsor,
     buildContext({
-      sender: addrB,
-      nonce: snapB.nonce + 1n,
+      sender: addrA,
+      nonce: snapA.nonce,
       target: targetApp,
       data: RUN_1_DATA,
+      gasLimit: DEFAULT_CONTROL_GAS_LIMIT,
       value: 1_000_000_000_000_000n,
     }),
     DEFAULT_POLICY,
   );
 
-  // 4. Boundary B1 (App-revert sponsor drain: Guard ON block + Guard OFF controlled comparison)
+  // 4. Boundary B1 (App-revert sponsor drain on Account A: Guard ON block + Guard OFF controlled comparison)
   const b1Ctx = buildContext({
-    sender: addrB,
-    nonce: snapB.nonce + 1n,
+    sender: addrA,
+    nonce: snapA.nonce,
     target: targetApp,
     data: RUN_0_DATA,
+    gasLimit: DEFAULT_GAS_LIMIT,
   });
   const b1Verdict = await runPreflight(rpc, sponsor, b1Ctx, DEFAULT_POLICY);
   const b1Attribution = await broadcastSponsoredCall({
     rpc,
     signer,
     runtime,
-    sender: addrB,
-    privateKey: pkB,
+    sender: addrA,
+    privateKey: pkA,
     sponsor,
     ctx: b1Ctx,
   });
 
-  // 5. Boundary B2 (Account C unactivated/rejected preflight)
+  // 5. Boundary B2 (Account C zero-quota / unauthorized rejection guard)
   const b2Ctx = buildContext({
     sender: addrC,
     nonce: snapC.nonce,
     target: targetApp,
     data: RUN_1_DATA,
+    gasLimit: DEFAULT_CONTROL_GAS_LIMIT,
   });
   const b2Verdict = await runPreflight(rpc, sponsor, b2Ctx, DEFAULT_POLICY);
 
-  // 6. Optional Bonus C (Concurrent 1-Slot Race)
-  let concurrencyRace: ConcurrencyRaceResult | undefined;
-  const [nonceBonus1, nonceBonus2] = await Promise.all([
-    rpc.getTransactionCount(addrBonus1),
-    rpc.getTransactionCount(addrBonus2),
+  const [budgetAAfter, budgetBAfterAll, budgetCAfter] = await Promise.all([
+    readRemainingBudgetWei(rpc, sponsor, addrA),
+    readRemainingBudgetWei(rpc, sponsor, addrB),
+    readRemainingBudgetWei(rpc, sponsor, addrC),
   ]);
-  const raceCtx1 = buildContext({
-    sender: addrBonus1,
-    nonce: nonceBonus1,
-    target: targetApp,
-    data: RUN_1_DATA,
-  });
-  const raceCtx2 = buildContext({
-    sender: addrBonus2,
-    nonce: nonceBonus2,
-    target: targetApp,
-    data: RUN_1_DATA,
-  });
 
-  concurrencyRace = await executeConcurrencyRace({
-    rpc,
-    labelA: 'Bonus C Account 1',
-    labelB: 'Bonus C Account 2',
-    broadcastA: async () => {
-      const raw = await signer.signSponsoredTx({
-        ctx: raceCtx1,
-        sponsor,
-        privateKey: pkBonus1,
-      });
-      return runtime.broadcastTx(raw, rpc);
-    },
-    broadcastB: async () => {
-      const raw = await signer.signSponsoredTx({
-        ctx: raceCtx2,
-        sponsor,
-        privateKey: pkBonus2,
-      });
-      return runtime.broadcastTx(raw, rpc);
-    },
-    waitForReceipt: (txHash) => runtime.waitForReceipt(rpc, txHash),
-    attributionOptions: {
-      knownSponsors: [
-        sponsor,
-        PHAROS_ATLANTIC.contracts.challengeSponsor,
-        PHAROS_ATLANTIC.contracts.sponsorRegistry,
-        PHAROS_ATLANTIC.contracts.faucetSponsor,
-        PHAROS_ATLANTIC.contracts.targetedSponsor,
-      ],
-    },
-  });
+  if (budgetABefore !== undefined && budgetAAfter !== undefined) {
+    snapA.quotaInfo = `remainingBudgetWei: ${budgetABefore.toString()} -> ${budgetAAfter.toString()} wei (delta ${(budgetAAfter - budgetABefore).toString()} wei)`;
+  }
+  if (budgetBBefore !== undefined && budgetBAfterAll !== undefined) {
+    const afterControlNote =
+      budgetBAfterControl !== undefined
+        ? `, post-control=${budgetBAfterControl.toString()} wei, post-experiments=${budgetBAfterAll.toString()} wei (untouched=${String(budgetBAfterControl === budgetBAfterAll)})`
+        : `, after=${budgetBAfterAll.toString()} wei`;
+    snapB.quotaInfo = `remainingBudgetWei: before=${budgetBBefore.toString()} wei${afterControlNote}`;
+  }
+  if (budgetCBefore !== undefined && budgetCAfter !== undefined) {
+    snapC.quotaInfo = `remainingBudgetWei: ${budgetCBefore.toString()} -> ${budgetCAfter.toString()} wei`;
+  }
+
+  // 6. Optional Bonus C (Concurrent 1-Slot Race — only runs when dedicated Bonus C keys are configured)
+  let concurrencyRace: ConcurrencyRaceResult | undefined;
+  if (pkBonus1 && pkBonus2 && addrBonus1 && addrBonus2) {
+    const [nonceBonus1, nonceBonus2] = await Promise.all([
+      rpc.getTransactionCount(addrBonus1),
+      rpc.getTransactionCount(addrBonus2),
+    ]);
+    const raceCtx1 = buildContext({
+      sender: addrBonus1,
+      nonce: nonceBonus1,
+      target: targetApp,
+      data: RUN_1_DATA,
+      gasLimit: DEFAULT_CONTROL_GAS_LIMIT,
+    });
+    const raceCtx2 = buildContext({
+      sender: addrBonus2,
+      nonce: nonceBonus2,
+      target: targetApp,
+      data: RUN_1_DATA,
+      gasLimit: DEFAULT_CONTROL_GAS_LIMIT,
+    });
+
+    concurrencyRace = await executeConcurrencyRace({
+      rpc,
+      labelA: 'Bonus C Account 1',
+      labelB: 'Bonus C Account 2',
+      broadcastA: async () => {
+        const raw = await signer.signSponsoredTx({
+          ctx: raceCtx1,
+          sponsor,
+          privateKey: pkBonus1,
+        });
+        return runtime.broadcastTx(raw, rpc);
+      },
+      broadcastB: async () => {
+        const raw = await signer.signSponsoredTx({
+          ctx: raceCtx2,
+          sponsor,
+          privateKey: pkBonus2,
+        });
+        return runtime.broadcastTx(raw, rpc);
+      },
+      waitForReceipt: (txHash) => runtime.waitForReceipt(rpc, txHash),
+      attributionOptions: {
+        knownSponsors: [
+          sponsor,
+          PHAROS_ATLANTIC.contracts.challengeSponsor,
+          PHAROS_ATLANTIC.contracts.sponsorRegistry,
+          PHAROS_ATLANTIC.contracts.faucetSponsor,
+          PHAROS_ATLANTIC.contracts.targetedSponsor,
+        ],
+      },
+    });
+  }
 
   const challengeLocked = pool.challengeSponsor?.lockedBalanceWei;
   const bundle: SubmissionProofBundle = {
@@ -701,22 +784,22 @@ async function runLiveVerify(params: {
       },
       {
         boundary: 'Boundary B1',
-        title: 'App-Revert Sponsor Drain (run(0) ZeroInput() Guarded vs. Unchecked)',
+        title: 'App-Revert Sponsor Drain (Account A run(0) ZeroInput() Guarded vs. Unchecked)',
         passed: !b1Verdict.safeToBroadcast,
         txHash: b1Attribution.txHash,
         explorerUrl: b1Attribution.explorerUrl,
         verdict: b1Verdict,
         attribution: b1Attribution,
         notes:
-          'FlightCheck preflight blocked ReferenceApp.run(0) locally; controlled Guard-OFF broadcast verified on-chain sponsor drain attribution.',
+          'Fresnel preflight blocked Account A ReferenceApp.run(0) locally (0 gas); controlled Guard-OFF broadcast verified on-chain sponsor drain on Account A while Account B quota remained untouched.',
       },
       {
         boundary: 'Boundary B2',
-        title: 'Unactivated Sender Rejection Guard',
+        title: 'Zero-Quota / Unauthorized Account C Rejection Guard',
         passed: !b2Verdict.safeToBroadcast,
         verdict: b2Verdict,
         notes:
-          'FlightCheck preflight blocked unactivated Account C before broadcast to prevent sender rejection fees.',
+          'Fresnel preflight blocked zero-quota Account C before broadcast to prevent sender rejection fees and confirmed Account B reserved quota stayed intact.',
       },
     ],
     concurrencyRace,

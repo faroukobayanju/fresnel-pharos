@@ -560,12 +560,12 @@ async function checkWillPayAndTargetSim(
 
   const checkPaymentPromise = checkPaymentData
     ? rpc
-        .call({ to: sponsor, data: checkPaymentData })
+        .call({ from: ctx.sender, to: sponsor, data: checkPaymentData })
         .catch(() => ({ ok: false as const, error: 'checkPayment call failed' }))
     : Promise.resolve(null);
 
   const [willPayRes, checkPaymentRes, ...targetResults] = await Promise.all([
-    rpc.call({ to: sponsor, data: willPayData }),
+    rpc.call({ from: ctx.sender, to: sponsor, data: willPayData }),
     checkPaymentPromise,
     ...ctx.calls.map((call) =>
       rpc.call({

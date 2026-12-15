@@ -8,7 +8,13 @@ import {
 } from '@pharos-flightcheck/sdk';
 
 export const DEFAULT_REFERENCE_SENDER: Address =
-  '0x18cc29f64a14fa0f04fe29c626259eb57317b6c7';
+  '0x502a36dA0898b4D4B2a7b1D92Ac27C053374d179';
+
+export const DEFAULT_ACCOUNT_A: Address =
+  '0xC98B4208A8F347c119dAfcB423267e504d90ABE4';
+
+export const DEFAULT_ACCOUNT_C: Address =
+  '0x5130bc43E3A1b219E8109Af407185941f3db5136';
 
 export const DEFAULT_UNACTIVATED_PROBE: Address =
   '0xc0de00000000000000000000000000000000c0de';
@@ -48,6 +54,40 @@ export interface VerifiedAtlanticSample {
 
 export const VERIFIED_ATLANTIC_SAMPLES: readonly VerifiedAtlanticSample[] = [
   {
+    id: 'cohort-141-account-b-control',
+    label: 'Account B Control (ChallengeSponsor run(1) · SUCCESS)',
+    txHash:
+      '0xf275534629fd54f8ef24cbd5d417ef56d9d5e4b54f8e9eb8465a100a114f826e',
+    explorerUrl: `${PHAROS_ATLANTIC.explorerUrl}/tx/0xf275534629fd54f8ef24cbd5d417ef56d9d5e4b54f8e9eb8465a100a114f826e`,
+    txType: '0x53',
+    sponsor: PHAROS_ATLANTIC.contracts.challengeSponsor,
+    sender: DEFAULT_REFERENCE_SENDER,
+    target: PHAROS_ATLANTIC.contracts.referenceApp,
+    observedCall: 'ReferenceApp.run(1) (0xa444f5e9)',
+    observedGasUsed: '34266',
+    observedEffectiveGasPriceWei: '1000000000',
+    observedTotalFeeWei: '34266000000000',
+    summary:
+      'Live cohort_141 Account B control Type 0x53 transaction (block 34,735,061): ChallengeSponsor emitted QuotaReserved (850,000,000,000,000 wei), sender balance delta stayed 0 wei, and Account B remainingBudgetWei (9,150,000,000,000,000 wei) remained untouched across all boundary experiments.',
+  },
+  {
+    id: 'cohort-141-account-a-revert-drain',
+    label: 'Account A App-Revert Drain (ChallengeSponsor run(0) · REVERTED)',
+    txHash:
+      '0x7007fd7982794f51f141176eb64dc48224d85200c398506b695acb7b307bb25e',
+    explorerUrl: `${PHAROS_ATLANTIC.explorerUrl}/tx/0x7007fd7982794f51f141176eb64dc48224d85200c398506b695acb7b307bb25e`,
+    txType: '0x53',
+    sponsor: PHAROS_ATLANTIC.contracts.challengeSponsor,
+    sender: DEFAULT_ACCOUNT_A,
+    target: PHAROS_ATLANTIC.contracts.referenceApp,
+    observedCall: 'ReferenceApp.run(0) -> ZeroInput() revert',
+    observedGasUsed: '34233',
+    observedEffectiveGasPriceWei: '1000000000',
+    observedTotalFeeWei: '34233000000000',
+    summary:
+      'Live cohort_141 Boundary B1 Guard-OFF comparison (block 34,735,072): ReferenceApp.run(0) reverted on-chain yet still emitted QuotaReserved (1,500,000,000,000,000 wei) and charged sponsor quota while sender delta was 0 wei. Fresnel preflight intercepts this at 0 gas.',
+  },
+  {
     id: 'atlantic-targeted-success',
     label: 'TargetedSponsor Success (ForestSwap drip())',
     txHash:
@@ -55,7 +95,7 @@ export const VERIFIED_ATLANTIC_SAMPLES: readonly VerifiedAtlanticSample[] = [
     explorerUrl: `${PHAROS_ATLANTIC.explorerUrl}/tx/0x4e17d5bfa4644bb2d3168b43c260d0a8ace8b6301002af144e25e13d815b359b`,
     txType: '0x53',
     sponsor: PHAROS_ATLANTIC.contracts.targetedSponsor,
-    sender: DEFAULT_REFERENCE_SENDER,
+    sender: '0x18cc29f64a14fa0f04fe29c626259eb57317b6c7',
     target: PHAROS_ATLANTIC.contracts.defaultReferenceApp,
     observedCall: 'ForestSwap drip()',
     observedGasUsed: '97262',
@@ -72,23 +112,11 @@ export const VERIFIED_ATLANTIC_SAMPLES: readonly VerifiedAtlanticSample[] = [
     explorerUrl: `${PHAROS_ATLANTIC.explorerUrl}/tx/0x9c0a32a1de28de69ce048526e11a252820766cb9f1fe5385e3b1ba91b72c1b93`,
     txType: '0x53',
     sponsor: PHAROS_ATLANTIC.contracts.targetedSponsor,
-    sender: DEFAULT_REFERENCE_SENDER,
+    sender: '0x18cc29f64a14fa0f04fe29c626259eb57317b6c7',
     target: PHAROS_ATLANTIC.contracts.defaultReferenceApp,
     observedCall: 'willPay(PaymentContext) -> mint(5)',
     summary:
       'Confirmed Atlantic Testnet transaction whose 0x1e0cf379 willPay(PaymentContext) calldata establishes byte-for-byte 8-field ABI parity (gasLimit=150000, maxFeePerGas=10000000000, nonce=1).',
-  },
-  {
-    id: 'atlantic-faucet-reference',
-    label: 'Sponsored Swap Reference (ForestSwap swapUsdcForNative)',
-    txHash:
-      '0xc3a6b4da5f50078fd7584b54e216be7d604d9c66ecdc1f57b01ccc43cace8f28',
-    explorerUrl: `${PHAROS_ATLANTIC.explorerUrl}/tx/0xc3a6b4da5f50078fd7584b54e216be7d604d9c66ecdc1f57b01ccc43cace8f28`,
-    txType: '0x53',
-    sponsor: PHAROS_ATLANTIC.contracts.faucetSponsor,
-    observedCall: 'ForestSwap swapUsdcForNative',
-    summary:
-      'Confirmed Atlantic Testnet sponsored ForestSwap swapUsdcForNative reference transaction inspectable live via /api/inspect against Atlantic RPC.',
   },
 ] as const;
 
@@ -175,11 +203,11 @@ export const ATTACK_PRESETS: readonly AttackPreset[] = [
     boundary: 'Boundary A1 (Identity Isolation)',
     expectedVerdict: 'BLOCK',
     description:
-      'Encodes unactivated Account C probe address (0xc0de...c0de) inside ctx.payerData while ctx.sender is Account B, triggering deterministic identity-mismatch interception.',
+      'Encodes Account A (0xC98B...ABE4) inside ctx.payerData while ctx.sender is zero-quota Account C (0x5130...5136), triggering deterministic identity-mismatch interception.',
     sponsor: PHAROS_ATLANTIC.contracts.challengeSponsor,
     ctx: {
       chainId: BigInt(PHAROS_ATLANTIC.chainId),
-      sender: DEFAULT_REFERENCE_SENDER,
+      sender: DEFAULT_ACCOUNT_C,
       nonce: 1n,
       gasLimit: 60_000n,
       maxFeePerGas: 10_000_000_000n,
@@ -191,7 +219,7 @@ export const ATTACK_PRESETS: readonly AttackPreset[] = [
           data: RUN_1_CALLDATA,
         },
       ],
-      payerData: encodeAddressWord(DEFAULT_UNACTIVATED_PROBE),
+      payerData: encodeAddressWord(DEFAULT_ACCOUNT_A),
     },
     policy: CHALLENGE_POLICY,
   },
@@ -253,8 +281,12 @@ export const VERIFIED_RUN_METADATA = {
   networkName: PHAROS_ATLANTIC.name,
   chainId: PHAROS_ATLANTIC.chainId,
   protocolVersion: 'v0.20.0 (Atlantic v0.19.0)',
-  rpcMode: 'read-only-live-atlantic',
+  rpcMode: 'live-atlantic-verified',
   nativeSignerStatus: 'READY',
-  registrantPackStatus: 'native-0x53-rlp-ready',
+  registrantPackStatus: 'cohort_141-verified-onchain',
   accountBReference: DEFAULT_REFERENCE_SENDER,
+  accountBControlTx:
+    '0xf275534629fd54f8ef24cbd5d417ef56d9d5e4b54f8e9eb8465a100a114f826e' as Hex,
+  boundaryB1RevertTx:
+    '0x7007fd7982794f51f141176eb64dc48224d85200c398506b695acb7b307bb25e' as Hex,
 } as const;

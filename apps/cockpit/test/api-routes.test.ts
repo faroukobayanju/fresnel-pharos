@@ -559,22 +559,22 @@ describe('Cockpit API route handlers with mocked RPC (BigInt serialization & zer
 });
 
 describe('Verified Atlantic dataset & Attack Presets', () => {
-  it('includes the 3 real verified Atlantic tx hashes and 5 validatable presets', () => {
+  it('includes the 4 real verified Atlantic tx hashes (including cohort_141 proofs) and 5 validatable presets', () => {
     expect(VERIFIED_ATLANTIC_SAMPLES.map((s) => s.txHash)).toEqual([
+      '0xf275534629fd54f8ef24cbd5d417ef56d9d5e4b54f8e9eb8465a100a114f826e',
+      '0x7007fd7982794f51f141176eb64dc48224d85200c398506b695acb7b307bb25e',
       '0x4e17d5bfa4644bb2d3168b43c260d0a8ace8b6301002af144e25e13d815b359b',
       '0x9c0a32a1de28de69ce048526e11a252820766cb9f1fe5385e3b1ba91b72c1b93',
-      '0xc3a6b4da5f50078fd7584b54e216be7d604d9c66ecdc1f57b01ccc43cace8f28',
     ]);
-    expect(VERIFIED_ATLANTIC_SAMPLES[0]?.label).toContain('ForestSwap drip()');
-    expect(VERIFIED_ATLANTIC_SAMPLES[2]?.label).toContain(
-      'ForestSwap swapUsdcForNative',
-    );
+    expect(VERIFIED_ATLANTIC_SAMPLES[0]?.label).toContain('Account B Control');
+    expect(VERIFIED_ATLANTIC_SAMPLES[1]?.label).toContain('Account A App-Revert');
+    expect(VERIFIED_ATLANTIC_SAMPLES[2]?.label).toContain('ForestSwap drip()');
     expect(DEFAULT_UNACTIVATED_PROBE).toBe(
       '0xc0de00000000000000000000000000000000c0de',
     );
     const spoofPreset = ATTACK_PRESETS.find((p) => p.id === 'payer-data-spoof');
     expect(spoofPreset?.ctx.payerData).toBe(
-      '0x000000000000000000000000c0de00000000000000000000000000000000c0de',
+      '0x000000000000000000000000c98b4208a8f347c119dafcb423267e504d90abe4',
     );
 
     expect(DEFAULT_POLICY_DRAFT.maxGasLimit).toBe('300000');
