@@ -1,0 +1,14 @@
+{
+  "name": "pharos-flightcheck",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "pnpm -r --if-present test",
+    "build": "pnpm -r --if-present build",
+    "dev": "pnpm --filter @pharos-flightcheck/cockpit dev",
+    "cli": "node packages/cli/dist/index.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

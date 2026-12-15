@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+node_modules
+dist
+.next
+.superpowers/
+.pnpm-store/
+*.tsbuildinfo
+.DS_Store
+**/.DS_Store
