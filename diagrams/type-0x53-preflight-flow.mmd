@@ -1,0 +1,19 @@
+graph LR
+    App["dApp / Agent<br/>8-Field PaymentContext"] --> Checks["7-Check Local Gate<br/>Chain, Activation, Value,<br/>Spoof, Gas Cap"]
+    Checks --> Sim["Parallel eth_call Sim<br/>willPay(from=sender) +<br/>checkPayment + Target"]
+    Sim -->|"Revert / Spoof /<br/>Zero-Quota / Cap"| Block["BLOCKED at 0 Gas<br/>0 PROS Sponsor Drain<br/>0 PROS Sender Fee"]
+    Sim -->|"7/7 PASS (ALLOW)"| Sign["Native 0x53 Signer<br/>Canonical Minimal RLP"]
+    Sign --> Chain["Pharos Atlantic 688689<br/>ChallengeSponsor +<br/>ReferenceApp"]
+    Chain --> XRay["Wei-Level X-Ray<br/>QuotaReserved +<br/>Pre/Post Deltas"]
+    XRay -->|"status=0x1<br/>senderDelta=0"| Ok["Sponsor Paid Success<br/>Account B Control<br/>Verified On-Chain"]
+    XRay -->|"Guard OFF +<br/>status=0x0"| Drain["Revert Sponsor Drain<br/>Account A run(0)<br/>Drains Quota On-Chain"]
+
+    style App fill:#FFFFFF,stroke:#111110,stroke-width:2px,color:#111110
+    style Checks fill:#FFF7DB,stroke:#D99B00,stroke-width:2px,color:#111110
+    style Sim fill:#FFF7DB,stroke:#D99B00,stroke-width:2px,color:#111110
+    style Block fill:#FEF2F2,stroke:#C81E1E,stroke-width:2px,color:#991B1B
+    style Sign fill:#111110,stroke:#111110,stroke-width:2px,color:#FFFFFF
+    style Chain fill:#F4F3EF,stroke:#5E5B54,stroke-width:1.5px,color:#111110
+    style XRay fill:#FFF7DB,stroke:#D99B00,stroke-width:2px,color:#111110
+    style Ok fill:#E9F9F0,stroke:#15803D,stroke-width:2px,color:#14532D
+    style Drain fill:#FEF2F2,stroke:#C81E1E,stroke-width:2px,color:#991B1B

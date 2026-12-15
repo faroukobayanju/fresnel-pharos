@@ -1,0 +1,41 @@
+graph TD
+    Cockpit["apps/cockpit (Next.js 15)<br/>/ , /cockpit , /sdk<br/>Zero Browser Keys"]
+    Api["Stateless API Boundary<br/>/api/pool , /api/inspect , /api/preflight"]
+    Cli["packages/cli (Node 24)<br/>monitor , inspect , preflight , verify"]
+    Proof["Zero-Secret Proof Output<br/>SUBMISSION_PROOF.md + receipts.json"]
+
+    Forensics["packages/sdk: analyzeFeeAttribution<br/>QuotaReserved + Log 0 + Wei Deltas"]
+    Guard["packages/sdk: withSponsorGuard<br/>7-Check Pre-Broadcast Firewall"]
+    Signer["packages/sdk: signer0x53<br/>Canonical Minimal Type 0x53 RLP"]
+    Rpc["packages/sdk: FlightCheckRpcClient<br/>Rate-Paced (<500 req/5m) + Retry"]
+
+    Sponsor["ChallengeSponsor<br/>0xfa21...431B (300k Cap)"]
+    Registry["SponsorRegistry<br/>0x6971...f6c5 (Vault Lock)"]
+    RefApp["ReferenceApp<br/>0x8C8b...0983 (run uint256)"]
+
+    Cockpit -->|"HTTPS JSON"| Api
+    Api -->|"live X-Ray"| Forensics
+    Api -->|"read-only sim"| Guard
+    Cli -->|"preflight gate"| Guard
+    Cli -->|"local .env sign"| Signer
+    Cli -->|"assertNoSecrets"| Proof
+
+    Forensics --> Rpc
+    Guard --> Rpc
+    Signer -->|"raw 0x53 tx"| Rpc
+
+    Rpc -->|"willPay + checkPayment<br/>(from = sender)"| Sponsor
+    Rpc -->|"lockedBalanceOf +<br/>maxGasPrice"| Registry
+    Rpc -->|"eth_call +<br/>eth_estimateGas"| RefApp
+
+    style Cockpit fill:#FFFFFF,stroke:#111110,stroke-width:2px,color:#111110
+    style Api fill:#F4F3EF,stroke:#5E5B54,stroke-width:1.5px,color:#111110
+    style Cli fill:#111110,stroke:#111110,stroke-width:2px,color:#FFFFFF
+    style Proof fill:#E9F9F0,stroke:#15803D,stroke-width:1.5px,color:#14532D
+    style Forensics fill:#FFF7DB,stroke:#D99B00,stroke-width:2px,color:#111110
+    style Guard fill:#FFF7DB,stroke:#D99B00,stroke-width:2px,color:#111110
+    style Signer fill:#FFF7DB,stroke:#D99B00,stroke-width:2px,color:#111110
+    style Rpc fill:#F4F3EF,stroke:#111110,stroke-width:1.5px,color:#111110
+    style Sponsor fill:#F4F3EF,stroke:#5E5B54,stroke-width:1.5px,color:#111110
+    style Registry fill:#F4F3EF,stroke:#5E5B54,stroke-width:1.5px,color:#111110
+    style RefApp fill:#F4F3EF,stroke:#5E5B54,stroke-width:1.5px,color:#111110
